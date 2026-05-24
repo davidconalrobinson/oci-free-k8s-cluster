@@ -1,3 +1,7 @@
+terraform {
+  required_version = ">= 1.3.0"
+}
+
 module "oci_free_k8s_cluster" {
   source = "github.com/davidconalrobinson/oci-free-k8s-cluster"
 

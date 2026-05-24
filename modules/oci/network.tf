@@ -26,7 +26,7 @@ resource "oci_core_service_gateway" "service_gateway" {
   compartment_id = oci_identity_compartment.compartment.id
   display_name   = "${var.compartment_name}-service-gateway"
   services {
-    service_id = data.oci_core_services.services.services.0.id
+    service_id = data.oci_core_services.services.services[0].id
   }
   vcn_id = oci_core_vcn.vcn.id
 }
