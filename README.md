@@ -3,7 +3,7 @@
 This terraform module deploys:
 - An always-free kubernetes cluster on OCI (Oracle Cloud Infrastructure). The cluster consists of two nodes running [VM.Standard.A1.Flex](https://docs.oracle.com/en-us/iaas/Content/Compute/References/computeshapes.htm#flexible) node shape - each with 2CPU, 12GB memory and 50GB boot volume. This falls within OCI's always-free quota for [compute](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm#compute) and [block volume storage](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm#blockvolume) (and leaves 100GB always-free block volume storage remaining for applications that may later be deployed on the cluster). The cluster is created in a dedicated compartment and VCN.
 - A DNS zone for publicly exposing applications running on the cluster.
-- [Argo CD](https://argo-cd.readthedocs.io/en/stable/) for managing the deployment of future applications on the cluster.
+- [Argo CD](https://argo-cd.readthedocs.io/en/stable/) for managing the deployment of future applications on the cluster. This module installs Argo CD but does not create any Argo CD applications; application definitions should be managed separately.
 - Kubernetes secrets
 
 ## Pre-requisites
@@ -30,29 +30,38 @@ In addition you will also need to install the following:
 
 The module can be used as follows (refer to [variables.tf](variables.tf) for variable descriptions):
 
-```
+```hcl
 module "oci_free_k8s_cluster" {
-    source = "github.com/davidconalrobinson/oci-free-k8s-cluster"
+  source = "github.com/davidconalrobinson/oci-free-k8s-cluster"
 
-    tenancy_ocid        = "ocid1.tenancy.oc1..thisisafaketenancyocid"
-    fingerprint         = "th:is:is:af:ak:ef:in:ge:rp:ri:nt"
-    user_ocid           = "ocid1.user.oc1..thisisafakeuserocid"
-    private_key_path    = "/path/to/oci/private-key.pem"
-    region              = "eu-amsterdam-1"
-    dns_name            = "example.com"
-    availability_domain = "chxt:eu-amsterdam-1-AD-1"
-    node_image_id       = "ocid1.image.oc1.eu-amsterdam-1.aaaaaaaafzh7gzsjes6na6rebvxtgs7ldp5qcjegal5y76ouhut4prih4y5q"
-    secrets             = [
-        {
-            namespace = "sops-secrets-operator"
-            name      = "age-private-key-secret"
-            data      = {
-                age-private-key = "AGE-SECRET-KEY-0123456789"
-            }
-        }
-    ]
+  tenancy_ocid        = "ocid1.tenancy.oc1..thisisafaketenancyocid"
+  fingerprint         = "th:is:is:af:ak:ef:in:ge:rp:ri:nt"
+  user_ocid           = "ocid1.user.oc1..thisisafakeuserocid"
+  private_key_path    = "/path/to/oci/private-key.pem"
+  region              = "eu-amsterdam-1"
+  dns_name            = "example.com"
+  availability_domain = "chxt:eu-amsterdam-1-AD-1"
+  node_image_id       = "ocid1.image.oc1.eu-amsterdam-1.aaaaaaaafzh7gzsjes6na6rebvxtgs7ldp5qcjegal5y76ouhut4prih4y5q"
+  secrets = [
+    {
+      namespace = "sops-secrets-operator"
+      name      = "age-private-key-secret"
+      data = {
+        age-private-key = "AGE-SECRET-KEY-0123456789"
+      }
+    }
+  ]
 }
 ```
+
+## CI
+
+GitHub Actions runs lightweight Terraform checks on pushes to `master` and on pull requests:
+
+- `terraform fmt -check -recursive`
+- `terraform init -backend=false`
+- `terraform validate`
+- `tflint --recursive --minimum-failure-severity=warning`
 
 ## Notes on OCI's "always-free" offering
 

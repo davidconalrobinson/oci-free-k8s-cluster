@@ -28,11 +28,5 @@ module "secrets" {
 module "argocd" {
   source = "./modules/argocd"
 
-  kube_config      = module.oci.kube_config
-  tenancy_ocid     = var.tenancy_ocid
-  fingerprint      = var.fingerprint
-  user_ocid        = var.user_ocid
-  private_key_path = var.private_key_path
-  region           = var.region
-  compartment_ocid = module.oci.compartment_ocid
+  kube_config = module.oci.kube_config
 }
